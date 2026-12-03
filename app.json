@@ -2,7 +2,7 @@
   "expo": {
     "name": "Amma's Kitchen",
     "slug": "ammas_kitchen",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "ammaskitchen",
@@ -12,6 +12,7 @@
     },
     "android": {
       "package": "com.ammaskitchen.app",
+      "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -37,7 +38,9 @@
       "expo-font",
       "expo-image",
       "expo-status-bar",
-      "expo-web-browser"
+      "expo-web-browser",
+
+      ["expo-notifications", { "color": "#E85D2A" }]
     ],
     "experiments": {
       "typedRoutes": true,

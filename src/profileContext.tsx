@@ -1,5 +1,6 @@
 import { Session } from '@supabase/supabase-js';
 import { createContext, ReactNode, useContext, useEffect, useRef, useState } from 'react';
+import { clearPush, registerForPush } from './notifications';
 import { supabase } from './supabase';
 
 export type Profile = { name: string; phone: string; pg: string; room: string };
@@ -36,20 +37,18 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let cancelled = false;
-    // a different person is logging in or out: forget everything about the previous one
     setRoleReady(false);
     setRole('customer');
     setProfile(empty);
     if (!userId) return;
 
-    supabase.from('profiles').select('*').eq('id', userId).single()
+    Promise.resolve(supabase.from('profiles').select('*').eq('id', userId).single())
       .then(({ data }) => {
         if (cancelled) return;
         const r = data?.role ?? 'customer';
         const wanted = expectedRole.current;
         expectedRole.current = null;
 
-        // student account chosen as cook (or the other way round): refuse the login
         if (wanted && (r === 'customer' || r === 'cook') && r !== wanted) {
           setLoginError(
             r === 'cook'
@@ -65,7 +64,9 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
           setRole(data.role);
         }
         setRoleReady(true);
-      }, () => { if (!cancelled) setRoleReady(true); });
+        registerForPush(); // save this phone's notification address
+      })
+      .catch(() => { if (!cancelled) setRoleReady(true); });
 
     return () => { cancelled = true; };
   }, [userId]);
@@ -78,7 +79,10 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
     return null;
   };
 
-  const signOut = async () => { await supabase.auth.signOut(); };
+  const signOut = async () => {
+    await clearPush(); // stop notifications for this account on this phone
+    await supabase.auth.signOut();
+  };
   const setExpectedRole = (r: 'customer' | 'cook' | null) => { expectedRole.current = r; };
   const clearLoginError = () => setLoginError('');
   const complete = !!(profile.name && profile.phone && profile.pg);

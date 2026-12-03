@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "622574187483",
+    "project_id": "ammas-kitchen-5906e",
+    "storage_bucket": "ammas-kitchen-5906e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:622574187483:android:962737e55695482fa0adfe",
+        "android_client_info": {
+          "package_name": "com.ammaskitchen.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAR1yyRB-kb1aBLquSCmO4IahRBx2P9FoU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
