@@ -62,24 +62,37 @@ export default function CookOrders() {
         </View>
       }
       ListEmptyComponent={<Text style={styles.muted}>No orders yet.</Text>}
-      renderItem={({ item }) => (
-        <View style={styles.card}>
-          <Text style={styles.name}>{item.customer_name} · {item.customer_phone}</Text>
-          <Text style={styles.muted}>📍 {item.address}</Text>
-          {item.order_items.map((i: any) => (
-            <Text key={i.id} style={styles.item}>{i.qty} × {i.name}</Text>
-          ))}
-          <Text style={styles.total}>₹{item.total} · Cash on delivery</Text>
-          <Text style={styles.status}>Status: {item.status}</Text>
-          <View style={styles.row}>
-            {(next[item.status] ?? []).map((b) => (
-              <Pressable key={b.to} style={[styles.btn, b.to === 'rejected' && { backgroundColor: '#999' }]} onPress={() => setStatus(item.id, b.to)}>
-                <Text style={styles.btnText}>{b.label}</Text>
-              </Pressable>
+      renderItem={({ item }) => {
+        const isPickup = item.fulfilment === 'pickup';
+        return (
+          <View style={styles.card}>
+            <View style={styles.orderHeader}>
+              <Text style={styles.name}>{item.customer_name} · {item.customer_phone}</Text>
+              <View style={styles.fulfilmentBadge}>
+                <Text style={styles.fulfilmentText}>{isPickup ? 'Pickup' : 'Delivery'}</Text>
+              </View>
+            </View>
+            {!isPickup && <Text style={styles.muted}>📍 {item.address}</Text>}
+            {item.order_items.map((i: any) => (
+              <Text key={i.id} style={styles.item}>{i.qty} × {i.name}</Text>
             ))}
+            <Text style={styles.total}>₹{item.total} · Cash on delivery</Text>
+            <Text style={styles.status}>Status: {item.status}</Text>
+            <View style={styles.row}>
+              {(next[item.status] ?? []).map((b) => (
+                <Pressable key={b.to} style={[styles.btn, b.to === 'rejected' && { backgroundColor: '#999' }]} onPress={() => setStatus(item.id, b.to)}>
+                  <Text style={styles.btnText}>{b.label}</Text>
+                </Pressable>
+              ))}
+              {isPickup && item.status === 'ready' && (
+                <Pressable style={styles.btn} onPress={() => setStatus(item.id, 'delivered')}>
+                  <Text style={styles.btnText}>Handed over</Text>
+                </Pressable>
+              )}
+            </View>
           </View>
-        </View>
-      )}
+        );
+      }}
     />
   );
 }
@@ -92,7 +105,10 @@ const styles = StyleSheet.create({
   sumLabel: { fontSize: 11, color: colors.muted, marginTop: 4, textAlign: 'center' },
   pending: { marginTop: 12, color: colors.text, fontWeight: '700' },
   card: { backgroundColor: colors.card, padding: 16, borderRadius: 14, marginBottom: 12 },
+  orderHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   name: { fontSize: 16, fontWeight: '700', color: colors.text },
+  fulfilmentBadge: { backgroundColor: colors.background, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12 },
+  fulfilmentText: { color: colors.primary, fontSize: 12, fontWeight: '800' },
   muted: { color: colors.muted, marginTop: 4 },
   item: { color: colors.text, marginTop: 4 },
   total: { fontWeight: '800', marginTop: 8, color: colors.text },

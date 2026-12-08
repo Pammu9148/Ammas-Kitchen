@@ -40,7 +40,13 @@
       "expo-status-bar",
       "expo-web-browser",
 
-      ["expo-notifications", { "color": "#E85D2A" }]
+      ["expo-notifications", { "color": "#E85D2A" }],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow Amma's Kitchen to use your location to find nearby cooks and save your pickup location."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

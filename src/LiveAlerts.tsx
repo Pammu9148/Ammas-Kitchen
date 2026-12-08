@@ -76,7 +76,7 @@ export default function LiveAlerts() {
         'postgres_changes',
         { event: 'UPDATE', schema: 'public', table: 'orders' },
         (p: any) => {
-          if (p.new.status === 'ready' && lastStatus.current[p.new.id] !== 'ready') {
+          if (p.new.fulfilment === 'delivery' && p.new.status === 'ready' && lastStatus.current[p.new.id] !== 'ready') {
             lastStatus.current[p.new.id] = 'ready';
             show('🛵 Food is ready for pickup', '/delivery', true);
           }
